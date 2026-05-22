@@ -1,235 +1,269 @@
-# Gestión segura de pacientes clínicos - Laravel
+# Actividad 10: Plan de Pruebas para Gestión de Pacientes
 
-Proyecto desarrollado como laboratorio del módulo de Desarrollo de Aplicaciones Seguras.
+Este repositorio contiene el desarrollo de la **Actividad 10 - Plan de pruebas unitarias, de integración, UI y carga**, aplicada a una aplicación web de gestión de pacientes clínicos desarrollada en **Laravel**.
 
-La aplicación implementa un módulo de seguridad para el acceso a registros de pacientes clínicos, utilizando Laravel como framework PHP seguro.
+La aplicación permite gestionar el acceso a registros de pacientes mediante autenticación, autorización por roles y visualización diferenciada de información clínica según el tipo de usuario.
 
-## Objetivo del proyecto
+## Objetivo de la actividad
 
-Implementar una aplicación web local que permita gestionar el acceso a información de pacientes mediante autenticación, autorización por roles y protección de datos clínicos sensibles.
+Diseñar, implementar y documentar un plan de pruebas para validar el correcto funcionamiento de una aplicación web de gestión de pacientes clínicos, incluyendo pruebas unitarias, pruebas de integración, pruebas automatizadas de interfaz y pruebas de carga.
 
 ## Tecnologías utilizadas
 
-- PHP 8.2
-- Laravel 12
-- Laravel Breeze
+- Laravel
+- PHP
+- Composer
 - MySQL
 - XAMPP
-- Composer
-- Node.js y NPM
 - Visual Studio Code
-- Git y GitHub
+- PHPUnit
+- Laravel Dusk
+- Apache JMeter
+- GitHub
 
-## Funcionalidades implementadas
+## Funcionalidades evaluadas
 
-- Registro de usuarios.
-- Inicio de sesión.
-- Cierre de sesión.
-- Hash seguro de contraseñas.
-- Validación básica de formularios.
-- Roles de usuario:
-  - Administrador.
-  - Doctor.
-- Middleware de autorización por rol.
-- Middleware de expiración de sesión por inactividad.
-- Vista personalizada para error 403.
-- Panel independiente para administrador.
-- Panel independiente para doctor.
-- Vista de perfil de paciente.
-- Visualización limitada de datos para administrador.
-- Visualización completa de datos clínicos para doctor.
-- Menú dinámico según el rol del usuario.
+Durante el desarrollo del plan de pruebas se evaluaron las siguientes funcionalidades principales:
 
-## Roles del sistema
+- Registro y manejo de información de pacientes.
+- Validación de campos obligatorios y datos inválidos.
+- Persistencia de información en base de datos MySQL.
+- Control de acceso por roles: `admin` y `doctor`.
+- Acceso a rutas protegidas.
+- Visualización diferenciada del perfil del paciente según el rol.
+- Automatización de pruebas desde el navegador.
+- Comportamiento de la aplicación ante múltiples solicitudes con JMeter.
 
-| Rol | Permisos |
-|---|---|
-| admin | Puede acceder al panel administrativo y ver información limitada de pacientes |
-| doctor | Puede acceder al panel médico y ver información clínica completa de pacientes |
-
-## Usuarios de prueba
-
-| Usuario | Contraseña | Rol |
-|---|---|---|
-| admin@test.com | Admin12345! | admin |
-| doctor@test.com | Doctor12345! | doctor |
-
-## Rutas principales
-
-| Ruta | Descripción | Acceso |
-|---|---|---|
-| `/register` | Registro de usuarios | Público |
-| `/login` | Inicio de sesión | Público |
-| `/dashboard` | Panel general | Usuario autenticado |
-| `/admin` | Panel de administrador | Solo admin |
-| `/doctor` | Panel del doctor | Solo doctor |
-| `/patients/{patient}` | Perfil de paciente | Admin y doctor, con datos según rol |
-
-## Seguridad implementada
-
-### Autenticación
-
-La autenticación fue implementada con Laravel Breeze, permitiendo registro, inicio de sesión, cierre de sesión y manejo básico de errores.
-
-### Hash de contraseñas
-
-Las contraseñas se almacenan de forma segura usando los mecanismos de hashing de Laravel.
-
-### Autorización por roles
-
-Se creó el middleware `CheckRole`, que valida el rol del usuario antes de permitir el acceso a rutas protegidas.
-
-Ejemplos:
-
-```php
-->middleware(['auth', 'role:admin'])
-->middleware(['auth', 'role:doctor'])
-->middleware(['auth', 'role:admin,doctor'])
-```
-
-### Expiración de sesión
-
-Se creó el middleware `SessionTimeout`, que invalida la sesión después de 15 minutos de inactividad.
-
-```php
-protected int $timeout = 900;
-```
-
-### Manejo de errores
-
-Se creó una vista personalizada para el error 403:
+## Estructura principal del proyecto
 
 ```text
-resources/views/errors/403.blade.php
+gestion-pacientes
+├── app
+├── database
+├── resources
+├── routes
+├── tests
+│   ├── Unit
+│   ├── Feature
+│   └── Browser
+├── docs
+│   └── Actividad_10_Plan_Pruebas_Gestion_Pacientes.pdf
+├── jmeter
+│   └── Plan_Prueba_Carga_Pacientes.jmx
+├── README.md
+├── composer.json
+├── package.json
+└── .gitignore
 ```
 
-Esta vista se muestra cuando un usuario intenta acceder a una ruta sin permisos suficientes.
+## Pruebas implementadas
 
-## Vista de paciente según rol
+### Pruebas unitarias
 
-### Administrador
+Se crearon pruebas unitarias para validar el modelo `Patient` y las reglas de validación de datos.
 
-El administrador puede ver información limitada:
+Archivos principales:
 
-- Documento.
-- Nombre completo.
-- Fecha de nacimiento.
-- Teléfono.
-- Correo.
-
-No puede ver:
-
-- Diagnóstico.
-- Tratamiento.
-- Notas médicas.
-- Dirección completa.
-
-### Doctor
-
-El doctor puede ver información clínica completa:
-
-- Documento.
-- Nombre completo.
-- Fecha de nacimiento.
-- Teléfono.
-- Correo.
-- Dirección.
-- Tipo de sangre.
-- Diagnóstico.
-- Tratamiento.
-- Notas médicas.
-
-## Instalación local
-
-Clonar el repositorio:
-
-```bash
-git clone https://github.com/lrojas137/gestion-pacientes-laravel.git
+```text
+tests/Unit/PatientUnitTest.php
+tests/Unit/PatientValidationTest.php
 ```
 
-Entrar a la carpeta:
+Resultados obtenidos:
 
-```bash
-cd gestion-pacientes-laravel
+```text
+PatientUnitTest: 3 pruebas aprobadas, 11 aserciones
+PatientValidationTest: 5 pruebas aprobadas
 ```
 
-Instalar dependencias PHP:
+### Pruebas de persistencia
+
+Se validó la comunicación entre el modelo `Patient`, Eloquent ORM y la base de datos MySQL.
+
+Archivo principal:
+
+```text
+tests/Feature/PatientPersistenceTest.php
+```
+
+Resultado obtenido:
+
+```text
+PatientPersistenceTest: 1 prueba aprobada
+```
+
+### Pruebas de integración
+
+Se validaron rutas protegidas, autenticación, autorización por roles y acceso a perfiles de pacientes.
+
+Archivos principales:
+
+```text
+tests/Feature/RoleAccessIntegrationTest.php
+tests/Feature/PatientProfileVisibilityTest.php
+```
+
+Resultados obtenidos:
+
+```text
+RoleAccessIntegrationTest: 6 pruebas aprobadas, 8 aserciones
+PatientProfileVisibilityTest: 2 pruebas aprobadas, 11 aserciones
+```
+
+### Pruebas UI automatizadas
+
+Se utilizó Laravel Dusk para automatizar acciones reales desde el navegador, como abrir el login, iniciar sesión y acceder a paneles protegidos.
+
+Archivo principal:
+
+```text
+tests/Browser/PatientUiTest.php
+```
+
+Resultado obtenido:
+
+```text
+PatientUiTest: 4 pruebas aprobadas, 10 aserciones
+```
+
+### Pruebas de carga
+
+Se utilizó Apache JMeter para simular solicitudes al login, autenticación del administrador y acceso al panel administrativo.
+
+Archivo sugerido:
+
+```text
+jmeter/Plan_Prueba_Carga_Pacientes.jmx
+```
+
+Resultados principales:
+
+```text
+Total de muestras: 30
+Tiempo promedio total: 1166 ms
+Tiempo mínimo: 262 ms
+Tiempo máximo: 2565 ms
+Porcentaje de errores: 0.00%
+Throughput total: 2.7 solicitudes por segundo
+```
+
+## Comandos principales
+
+### Instalar dependencias de Laravel
 
 ```bash
 composer install
 ```
 
-Instalar dependencias frontend:
+### Instalar dependencias de frontend
 
 ```bash
 npm install
 ```
 
-Copiar archivo de entorno:
-
-```bash
-copy .env.example .env
-```
-
-Generar clave de aplicación:
-
-```bash
-php artisan key:generate
-```
-
-Configurar base de datos en `.env`:
-
-```env
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=gestion_pacientes_db
-DB_USERNAME=root
-DB_PASSWORD=
-```
-
-Ejecutar migraciones:
-
-```bash
-php artisan migrate
-```
-
-Compilar recursos frontend:
+### Compilar recursos frontend
 
 ```bash
 npm run build
 ```
 
-Ejecutar servidor local:
+O para desarrollo:
+
+```bash
+npm run dev
+```
+
+### Crear archivo de entorno
+
+```bash
+copy .env.example .env
+```
+
+Luego se debe configurar la conexión a la base de datos en el archivo `.env`.
+
+### Generar la clave de la aplicación
+
+```bash
+php artisan key:generate
+```
+
+### Ejecutar migraciones
+
+```bash
+php artisan migrate
+```
+
+### Iniciar el servidor local
 
 ```bash
 php artisan serve
 ```
 
-Abrir en el navegador:
+La aplicación se ejecuta en:
 
 ```text
 http://127.0.0.1:8000
 ```
 
-## Pruebas de seguridad
+## Ejecución de pruebas
 
-Las pruebas realizadas se documentan en el archivo:
+### Ejecutar todas las pruebas de PHPUnit
 
-```text
-SECURITY_TESTS.md
+```bash
+php artisan test
 ```
 
-## Mejoras futuras
+### Ejecutar una prueba específica
 
-- Implementar auditoría de accesos a perfiles clínicos.
-- Cifrar campos sensibles de pacientes en base de datos.
-- Implementar doble factor de autenticación.
-- Asignar pacientes a doctores específicos.
-- Crear CRUD completo de pacientes.
-- Aplicar pruebas automatizadas.
-- Configurar HTTPS en producción.
+```bash
+php artisan test --filter=PatientUnitTest
+php artisan test --filter=PatientValidationTest
+php artisan test --filter=PatientPersistenceTest
+php artisan test --filter=RoleAccessIntegrationTest
+php artisan test --filter=PatientProfileVisibilityTest
+```
 
-## Conclusión
+### Ejecutar pruebas UI con Laravel Dusk
 
-El proyecto implementa una aplicación web segura básica para la gestión de pacientes clínicos, aplicando autenticación, autorización por roles, protección de datos sensibles, manejo de errores y expiración de sesión por inactividad.
+Primero se debe tener la aplicación corriendo:
+
+```bash
+php artisan serve
+```
+
+Luego, en otra terminal:
+
+```bash
+php artisan dusk --filter=PatientUiTest
+```
+
+## Usuarios de prueba
+
+Los usuarios utilizados durante las pruebas fueron:
+
+```text
+Administrador:
+Correo: admin@test.com
+Contraseña: Admin12345!
+Rol: admin
+
+Doctor:
+Correo: doctor@test.com
+Contraseña: Doctor12345!
+Rol: doctor
+```
+
+## Evidencias incluidas
+
+El informe final en PDF contiene las evidencias de:
+
+- Ejecución de pruebas unitarias.
+- Ejecución de pruebas de validación.
+- Ejecución de pruebas de persistencia.
+- Ejecución de pruebas de integración.
+- Ejecución de pruebas UI automatizadas con Laravel Dusk.
+- Ejecución de pruebas de carga con Apache JMeter.
+- Reporte de defectos encontrados.
+- Recomendaciones finales.
+
+
